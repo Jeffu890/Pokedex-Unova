@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex Unova Completa</title>
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --card-color: white;
+            --text-color: #333;
+            --header-bg: linear-gradient(135deg, #2c3e50, #4a6491);
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode {
+            --bg-color: #121212;
+            --card-color: #1e1e1e;
+            --text-color: #e0e0e0;
+            --header-bg: linear-gradient(135deg, #0a0a0a, #2d2d2d);
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--header-bg);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        .theme-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: white;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #search {
+            padding: 10px;
+            width: 300px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background-color: var(--card-color);
+            color: var(--text-color);
+        }
+
+        .shiny-toggle {
+            background: #f8d030;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .pokemon-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .pokemon-card {
+            background: var(--card-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .pokemon-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .pokemon-card h3 {
+            margin: 10px 0 5px;
+            color: var(--text-color);
+        }
+
+        .pokemon-card p {
+            margin: 5px 0;
+            color: #7f8c8d;
+        }
+
+        .shiny-icon {
+            color: #f8d030;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: var(--card-color);
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 800px;
+            animation: fadeIn 0.3s;
+            color: var(--text-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: var(--text-color);
+        }
+
+        .modal-header {
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 15px 0;
+        }
+
+        .modal-image {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .modal-image img {
+            max-width: 200px;
+            height: auto;
+        }
+
+        .modal-shiny {
+            margin-top: 15px;
+        }
+
+        .modal-details {
+            flex: 2;
+            min-width: 250px;
+        }
+
+        .modal-types {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .type-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .modal-section {
+            margin-top: 20px;
+        }
+
+        .modal-section h3 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .stat-name {
+            width: 120px;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            width: 40px;
+            text-align: right;
+            margin-right: 10px;
+        }
+
+        progress {
+            flex-grow: 1;
+            height: 10px;
+            border-radius: 5px;
+        }
+
+        .moves-list {
+            columns: 3;
+            margin-top: 10px;
+        }
+
+        .move-item {
+            margin-bottom: 5px;
+            break-inside: avoid;
+        }
+
+        /* Cores dos tipos */
+        .type-normal { background-color: #A8A878; }
+        .type-fire { background-color: #F08030; }
+        /* ... (mantenha as outras cores de tipos) ... */
+
+        @media (max-width: 768px) {
+            .moves-list {
+                columns: 2;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .moves-list {
+                columns: 1;
+            }
+        }
+
+         /* NOVOS ESTILOS PARA DESCRIÇÃO */
+        .modal-description {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .modal-description p {
+            margin: 0;
+            font-style: italic;
+            color: var(--text-color);
+        }
+        
+         /* NOVOS ESTILOS PARA COMPARADOR */
+        .comparator-container {
+            display: none;
+            margin: 30px 0;
+            background: var(--card-color);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .comparator-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .comparator-slots {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .comparator-slot {
+            flex: 1;
+            min-width: 250px;
+            border: 2px dashed #aaa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .comparator-slot.active {
+            border-color: #4CAF50;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .comparator-slot.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            cursor: pointer;
+        }
+
+        .comparator-slot.empty:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .comparator-slot img {
+            max-width: 150px;
+            height: auto;
+        }
+
+        .comparator-stats {
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .comparator-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .compare-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .comparator-result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .advantage {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .disadvantage {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .pokemon-card .compare-checkbox {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .pokemon-card {
+            position: relative;
+        }
+
+        .checkbox-container {
+    z-index: 10;
+}
+
+.compare-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #4CAF50; /* Cor moderna para checkboxes */
+}
+
+.pokemon-card {
+    position: relative;
+    padding-top: 15px; /* Espaço para o checkbox */
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pokédex Unova Completa</h1>
+            <button class="theme-btn" id="themeBtn">🌙</button>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Buscar Pokémon...">
+            <button class="shiny-toggle" id="toggleShiny">⭐ Shiny</button>
+        </div>
+
+
+        <div class="comparator-container" id="comparatorContainer">
+        <h3 class="comparator-title">Comparador de Pokémon</h3>
+        <div class="comparator-slots">
+            <div class="comparator-slot empty" id="slot1">
+                <span>Clique em um Pokémon para adicionar</span>
+            </div>
+            <div class="comparator-slot empty" id="slot2">
+                <span>Clique em um Pokémon para adicionar</span>
+            </div>
+        </div>
+        <div class="comparator-actions">
+            <button class="compare-btn" id="compareBtn">Comparar</button>
+            <button class="clear-btn" id="clearBtn">Limpar</button>
+        </div>
+        <div class="comparator-result" id="comparatorResult"></div>
+    </div>
+
+
+        <div class="pokemon-list" id="pokemonContainer">
+            <!-- Pokémon serão carregados aqui -->
+        </div>
+    </div>
+
+    <div class="modal" id="pokemonModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalName">Pokémon</h2>
+                <p id="modalNumber">Nº 000</p>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image">
+                    <img id="modalImage" src="" alt="Pokémon">
+                    <div class="modal-shiny">
+                        <h3>Forma Shiny</h3>
+                        <img id="modalShinyImage" src="" alt="Shiny Pokémon" style="max-width: 200px;">
+                    </div>
+                </div>
+                <div class="modal-details">
+                    <div class="modal-types" id="modalTypes"></div>
+                    
+                    <div class="modal-section">
+                        <h3>Estatísticas</h3>
+                        <div id="modalStats"></div>
+                    </div>
+                    
+                    <div class="modal-section">
+                        <h3>Movimentos</h3>
+                        <div class="moves-list" id="movesList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // IDs dos Pokémon de Unova
+        const unovaPokemonIds = [
+            494, 495, 496, 497, 498, 499, 500, 501, 502, 503,504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 
+             514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 
+    524, 525, 526, 527, 528, 529, 530, 531, 532, 533,
+    534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 
+    544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 
+    554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 
+    564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 
+    574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 
+    584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 
+    594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 
+    604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 
+    614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 
+    624, 625, 626, 627, 628, 629, 630, 631, 632, 633,
+    634, 635, 636, 637, 638, 639, 640, 641, 642, 643,
+    644, 645, 646, 647, 648, 649
+        ];
+
+        // Variáveis globais
+        let isShinyMode = false;
+        let pokemonDataCache = {};
+        let comparingPokemons = [];
+
+        // Elementos DOM
+        const pokemonContainer = document.getElementById("pokemonContainer");
+        const searchInput = document.getElementById("search");
+        const themeBtn = document.getElementById("themeBtn");
+        const toggleShiny = document.getElementById("toggleShiny");
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPokemon();
+            
+            // Event listeners
+            searchInput.addEventListener("input", filterPokemon);
+            themeBtn.addEventListener("click", toggleTheme);
+            toggleShiny.addEventListener("click", toggleShinyMode);
+        });
+
+          // Função para adicionar ao comparador
+        function setupComparator() {
+    const pokemonCards = document.querySelectorAll('.pokemon-card');
+    
+    pokemonCards.forEach(card => {
+        // Cria um container para o checkbox
+        const checkboxContainer = document.createElement('div');
+        checkboxContainer.className = 'checkbox-container';
+        checkboxContainer.style.position = 'absolute';
+        checkboxContainer.style.top = '10px';
+        checkboxContainer.style.right = '10px';
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'compare-checkbox';
+        checkbox.dataset.id = card.querySelector('p').textContent.match(/\d+/)[0];
+        
+        // Impede que o clique no checkbox propague para o card
+        checkbox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const pokemonId = e.target.dataset.id;
+            const pokemon = pokemonDataCache[pokemonId];
+            
+            if (e.target.checked) {
+                addToComparator(pokemon);
+            } else {
+                removeFromComparator(pokemon.id);
+            }
+        });
+        
+        checkboxContainer.appendChild(checkbox);
+        card.appendChild(checkboxContainer);
+        
+        // Modifica o evento do card para ignorar cliques no checkbox
+        card.addEventListener('click', (e) => {
+            // Se o clique foi no checkbox, ignora
+            if (e.target.tagName === 'INPUT' || e.target.closest('.checkbox-container')) {
+                return;
+            }
+            
+            // Lógica normal de abrir modal
+            const pokemonId = card.querySelector('p').textContent.match(/\d+/)[0];
+            openModal(pokemonDataCache[pokemonId]);
+        });
+    });
+
+    document.getElementById('compareBtn').addEventListener('click', comparePokemons);
+    document.getElementById('clearBtn').addEventListener('click', clearComparator);
+}
+
+
+        function addToComparator(pokemon) {
+            if (comparingPokemons.length >= 2) return;
+            
+            comparingPokemons.push(pokemon);
+            updateComparatorUI();
+        }
+
+        function removeFromComparator(pokemonId) {
+            comparingPokemons = comparingPokemons.filter(p => p.id != pokemonId);
+            updateComparatorUI();
+        }
+
+        function updateComparatorUI() {
+            const comparatorContainer = document.getElementById('comparatorContainer');
+            const slot1 = document.getElementById('slot1');
+            const slot2 = document.getElementById('slot2');
+            
+            if (comparingPokemons.length > 0) {
+                comparatorContainer.style.display = 'block';
+            } else {
+                comparatorContainer.style.display = 'none';
+            }
+            
+            // Reset slots
+            slot1.innerHTML = '<span>Clique em um Pokémon para adicionar</span>';
+            slot1.className = 'comparator-slot empty';
+            slot2.innerHTML = '<span>Clique em um Pokémon para adicionar</span>';
+            slot2.className = 'comparator-slot empty';
+            
+            // Preencher slots com Pokémon selecionados
+            comparingPokemons.forEach((pokemon, index) => {
+                const slot = index === 0 ? slot1 : slot2;
+                slot.className = 'comparator-slot active';
+                slot.innerHTML = `
+                    <h3>${formatName(pokemon.name)}</h3>
+                    <p>Nº ${pokemon.id}</p>
+                    <img src="${pokemon.sprites.front_default}" alt="${pokemon.name}">
+                    <div class="modal-types">
+                        ${pokemon.types.map(type => `
+                            <span class="type-badge type-${type.type.name}">${type.type.name}</span>
+                        `).join('')}
+                    </div>
+                    <div class="comparator-stats">
+                        ${pokemon.stats.map(stat => `
+                            <div class="stat-row">
+                                <span class="stat-name">${formatStatName(stat.stat.name)}</span>
+                                <span class="stat-value">${stat.base_stat}</span>
+                                <progress value="${stat.base_stat}" max="255"></progress>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="remove-btn" data-id="${pokemon.id}">Remover</button>
+                `;
+                
+                slot.querySelector('.remove-btn').addEventListener('click', (e) => {
+                    removeFromComparator(e.target.dataset.id);
+                    document.querySelector(`.pokemon-card input[type="checkbox"][data-id="${e.target.dataset.id}"]`).checked = false;
+                });
+            });
+        }
+
+        function comparePokemons() {
+            if (comparingPokemons.length !== 2) return;
+            
+            const [pokemon1, pokemon2] = comparingPokemons;
+            const resultContainer = document.getElementById('comparatorResult');
+            
+            // Comparar stats
+            let resultHTML = '<h4>Resultado da Comparação:</h4>';
+            
+            // Comparação de tipos
+            resultHTML += `<p><strong>Vantagem de tipos:</strong> `;
+            const typeAdvantage = calculateTypeAdvantage(pokemon1, pokemon2);
+            resultHTML += typeAdvantage || "Nenhuma vantagem clara";
+            
+            // Comparação de stats
+            resultHTML += '<div style="margin-top: 15px;"><strong>Diferença de stats:</strong><ul style="text-align: left;">';
+            
+            pokemon1.stats.forEach((stat, index) => {
+                const stat2 = pokemon2.stats[index];
+                const difference = stat.base_stat - stat2.base_stat;
+                
+                if (difference > 0) {
+                    resultHTML += `<li>${formatStatName(stat.stat.name)}: <span class="advantage">+${difference} para ${formatName(pokemon1.name)}</span></li>`;
+                } else if (difference < 0) {
+                    resultHTML += `<li>${formatStatName(stat.stat.name)}: <span class="disadvantage">${Math.abs(difference)} para ${formatName(pokemon2.name)}</span></li>`;
+                }
+            });
+            
+            resultHTML += '</ul></div>';
+            resultContainer.innerHTML = resultHTML;
+        }
+
+        function calculateTypeAdvantage(pokemon1, pokemon2) {
+            // Lógica simplificada de vantagem de tipos
+            const typeChart = {
+                water: { strongAgainst: ['fire', 'ground', 'rock'], weakAgainst: ['electric', 'grass'] },
+                fire: { strongAgainst: ['grass', 'bug', 'ice'], weakAgainst: ['water', 'ground', 'rock'] },
+                // ... (completar com todos os tipos)
+            };
+            
+            let advantages = [];
+            
+            pokemon1.types.forEach(type1 => {
+                pokemon2.types.forEach(type2 => {
+                    if (typeChart[type1.type.name]?.strongAgainst.includes(type2.type.name)) {
+                        advantages.push(`${formatName(type1.type.name)} é forte contra ${formatName(type2.type.name)}`);
+                    }
+                    if (typeChart[type1.type.name]?.weakAgainst.includes(type2.type.name)) {
+                        advantages.push(`${formatName(type1.type.name)} é fraco contra ${formatName(type2.type.name)}`);
+                    }
+                });
+            });
+            
+            return advantages.join(', ');
+        }
+
+        function clearComparator() {
+            comparingPokemons = [];
+            updateComparatorUI();
+            document.getElementById('comparatorResult').innerHTML = '';
+            document.querySelectorAll('.compare-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+
+        // Carrega Pokémon
+        async function loadPokemon() {
+            pokemonContainer.innerHTML = '<p style="text-align: center;">Carregando Pokémon...</p>';
+            
+            try {
+                for (const id of unovaPokemonIds) {
+                    const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+                    const data = await response.json();
+                    pokemonDataCache[id] = data;
+                    createPokemonCard(data);
+                }
+            } catch (error) {
+                console.error("Erro ao carregar Pokémon:", error);
+                pokemonContainer.innerHTML = '<p style="text-align: center; color: red;">Erro ao carregar Pokémon. Recarregue a página.</p>';
+            }
+             setupComparator();
+        }
+
+        // Cria card do Pokémon
+        function createPokemonCard(pokemon) {
+            const card = document.createElement("div");
+            card.className = "pokemon-card";
+            card.addEventListener("click", () => openModal(pokemon));
+            
+            const types = pokemon.types.map(type => type.type.name).join(", ");
+            const imageUrl = isShinyMode && pokemon.sprites.front_shiny 
+                ? pokemon.sprites.front_shiny 
+                : pokemon.sprites.front_default;
+            
+            card.innerHTML = `
+                <img src="${imageUrl}" alt="${pokemon.name}">
+                <h3>${formatName(pokemon.name)}</h3>
+                <p>Nº ${pokemon.id}</p>
+                <p>Tipo: ${types}</p>
+                ${isShinyMode ? '<p class="shiny-icon">⭐ Shiny</p>' : ''}
+            `;
+            
+            pokemonContainer.appendChild(card);
+        }
+
+        // Alterna tema
+        function toggleTheme() {
+            document.body.classList.toggle("dark-mode");
+            themeBtn.textContent = document.body.classList.contains("dark-mode") ? "☀️" : "🌙";
+        }
+
+        // Alterna modo Shiny
+        function toggleShinyMode() {
+            isShinyMode = !isShinyMode;
+            toggleShiny.textContent = isShinyMode ? "🔁 Normal" : "⭐ Shiny";
+            refreshPokemonImages();
+        }
+
+        // Atualiza imagens dos Pokémon
+        function refreshPokemonImages() {
+            const cards = document.querySelectorAll(".pokemon-card");
+            cards.forEach(card => {
+                const pokemonId = card.querySelector("h3").nextElementSibling.textContent.match(/\d+/)[0];
+                const pokemon = pokemonDataCache[pokemonId];
+                if (pokemon) {
+                    const img = card.querySelector("img");
+                    img.src = isShinyMode && pokemon.sprites.front_shiny 
+                        ? pokemon.sprites.front_shiny 
+                        : pokemon.sprites.front_default;
+                    
+                    // Atualiza texto Shiny
+                    const shinyText = card.querySelector(".shiny-icon");
+                    if (shinyText) {
+                        shinyText.style.display = isShinyMode ? "block" : "none";
+                    } else if (isShinyMode) {
+                        const shinyEl = document.createElement("p");
+                        shinyEl.className = "shiny-icon";
+                        shinyEl.textContent = "⭐ Shiny";
+                        card.appendChild(shinyEl);
+                    }
+                }
+            });
+        }
+
+        // Filtra Pokémon
+        function filterPokemon() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const cards = document.querySelectorAll(".pokemon-card");
+            
+            cards.forEach(card => {
+                const name = card.querySelector("h3").textContent.toLowerCase();
+                card.style.display = name.includes(searchTerm) ? "block" : "none";
+            });
+        }
+
+        // Abre modal
+        async function openModal(pokemon) {
+            const modal = document.getElementById("pokemonModal");
+            const modalName = document.getElementById("modalName");
+            const modalNumber = document.getElementById("modalNumber");
+            const modalImage = document.getElementById("modalImage");
+            const modalShinyImage = document.getElementById("modalShinyImage");
+            const modalTypes = document.getElementById("modalTypes");
+            const modalStats = document.getElementById("modalStats");
+            const movesList = document.getElementById("movesList");
+            
+            const modalDescription = document.createElement("div");
+            modalDescription.className = "modal-description";
+            modalDescription.innerHTML = "<p>Carregando descrição...</p>";
+            modalDescription.id = "modalDescription";
+            document.querySelector(".modal-details").appendChild(modalDescription);
+
+             // Busca a descrição em português
+            try {
+                const speciesResponse = await fetch(pokemon.species.url);
+                const speciesData = await speciesResponse.json();
+                
+                // Procura a descrição em português (ou inglês como fallback)
+                const description = speciesData.flavor_text_entries.find(
+                    entry => entry.language.name === "pt"
+                ) || speciesData.flavor_text_entries.find(
+                    entry => entry.language.name === "en"
+                );
+                
+                document.getElementById("modalDescription").innerHTML = `
+                    <h4>Sobre:</h4>
+                    <p>${description ? 
+                        description.flavor_text.replace(/\f/g, ' ') : 
+                        'Descrição não disponível.'}</p>
+                `;
+            } catch (error) {
+                console.error("Erro ao buscar descrição:", error);
+                document.getElementById("modalDescription").innerHTML = 
+                    "<p>Erro ao carregar descrição</p>";
+            }
+
+
+
+            // Preenche dados básicos
+            modalName.textContent = formatName(pokemon.name);
+            modalNumber.textContent = `Nº ${pokemon.id}`;
+            modalImage.src = pokemon.sprites.other["official-artwork"].front_default || pokemon.sprites.front_default;
+            
+            // Forma Shiny
+            if (pokemon.sprites.front_shiny) {
+                modalShinyImage.src = pokemon.sprites.other["official-artwork"].front_shiny || pokemon.sprites.front_shiny;
+                document.querySelector(".modal-shiny").style.display = "block";
+            } else {
+                document.querySelector(".modal-shiny").style.display = "none";
+            }
+
+            // Tipos
+            modalTypes.innerHTML = "";
+            pokemon.types.forEach(type => {
+                const typeBadge = document.createElement("span");
+                typeBadge.className = `type-badge type-${type.type.name}`;
+                typeBadge.textContent = type.type.name;
+                modalTypes.appendChild(typeBadge);
+            });
+
+            // Estatísticas
+            modalStats.innerHTML = "";
+            pokemon.stats.forEach(stat => {
+                const statRow = document.createElement("div");
+                statRow.className = "stat-row";
+                statRow.innerHTML = `
+                    <span class="stat-name">${formatStatName(stat.stat.name)}</span>
+                    <span class="stat-value">${stat.base_stat}</span>
+                    <progress value="${stat.base_stat}" max="255"></progress>
+                `;
+                modalStats.appendChild(statRow);
+            });
+
+            // Movimentos
+            movesList.innerHTML = "";
+            const moves = await loadMoves(pokemon.id);
+            moves.slice(0, 30).forEach(move => { // Limita a 30 movimentos para não sobrecarregar
+                const moveItem = document.createElement("div");
+                moveItem.className = "move-item";
+                moveItem.textContent = formatName(move);
+                movesList.appendChild(moveItem);
+            });
+
+            // Mostra modal
+            modal.style.display = "block";
+
+            // Fecha modal
+            document.querySelector(".close").onclick = () => modal.style.display = "none";
+            window.onclick = (e) => e.target === modal && (modal.style.display = "none");
+        }
+
+        // Carrega movimentos
+        async function loadMoves(pokemonId) {
+            try {
+                const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonId}`);
+                const data = await response.json();
+                return data.moves.map(move => move.move.name);
+            } catch (error) {
+                console.error("Erro ao carregar movimentos:", error);
+                return ["Não foi possível carregar movimentos"];
+            }
+        }
+
+        // Formata nomes
+        function formatName(name) {
+            return name.split("-")
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ");
+        }
+
+        function formatStatName(stat) {
+            return stat.replace("-", " ")
+                .split(" ")
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ");
+        }
+    </script>
+</body>
+</html>
